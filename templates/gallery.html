@@ -1,0 +1,23 @@
+<main class="main">
+    <div class="gallery-container">
+      <div class="gallery-grid">
+      {{items}}
+      </div>
+    </div>
+    <!-- Modal -->
+    <div class="gallery-modal" id="galleryModal">
+      <div class="gallery-modal-content">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <img class="modal-image" id="modalImage" src="" alt="Gallery Image">
+        <div class="modal-info">
+          <h3 class="modal-tag" id="modalTag"></h3>
+          <p class="modal-desc" id="modalDesc"></p>
+        </div>
+        <div class="modal-nav">
+          <button class="nav-btn prev-btn" id="prevBtn">❮ Prev</button>
+          <button class="nav-btn next-btn" id="nextBtn">Next ❯</button>
+        </div>
+      </div>
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+    </div>
+  </main>

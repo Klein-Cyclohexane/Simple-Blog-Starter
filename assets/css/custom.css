@@ -1,0 +1,10 @@
+/* Last stylesheet loaded. Change any variable from css/root.css here. */
+:root {
+  --main-width: 1080px;
+}
+html[data-theme="light"] {
+  --color-background: #ffffff;
+}
+html[data-theme="dark"] {
+  --color-background: #3b3e4a;
+}

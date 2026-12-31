@@ -1,0 +1,22 @@
+# Edit this file, then refresh your local preview.
+title = "My Journal"
+author = "Your Name"
+language = "en"
+description = "Essays, field notes and photographs."
+headline = "A quiet place to write."
+snow = true
+# For a permanent build, set your complete site URL, including any project path.
+url = "https://example.org/"
+categories = ["Blog", "Note"]
+# Reorder or remove navigation links. Categories also get their own pages.
+navigation = ["Blog", "Note", "Gallery", "Lyrics", "Archives", "About"]
+
+[[photos]]
+file = "dusk.svg"
+title = "Dusk"
+caption = "The last light over the ridge."
+
+[[photos]]
+file = "lake.svg"
+title = "Still water"
+caption = "A moment before sunrise."
