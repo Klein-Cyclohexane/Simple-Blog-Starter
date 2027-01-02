@@ -1,3 +1,5 @@
+node_modules/
+.astro/
 __pycache__/
 .venv/
 *.py[cod]

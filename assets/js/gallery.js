@@ -23,6 +23,12 @@ const galleryItems = document.querySelectorAll('.gallery-item');
 function initGallery() {
   galleryItems.forEach((item, index) => {
     const img = item.querySelector('.gallery-image');
+    img.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openModal(index);
+      }
+    });
     img.addEventListener('click', () => {
       openModal(index);
     });
@@ -56,6 +62,7 @@ function closeModal() {
 function updateModalContent() {
   const data = galleryData[currentImageIndex];
   modalImage.src = data.src;
+  modalImage.alt = data.description;
   modalTag.textContent = data.tag;
   modalDesc.textContent = data.description;
 }

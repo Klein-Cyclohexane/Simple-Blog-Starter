@@ -1,0 +1,33 @@
+---
+import '../../assets/css/gallery.css';
+import { config, base } from '../lib/site.mjs';
+---
+<main class="main">
+  <div class="gallery-container">
+    <div class="gallery-grid">
+      {(config.photos ?? []).map(photo => (
+        <div class="gallery-item">
+          <img class="gallery-image" src={base + 'media/' + photo.file} alt={photo.caption} loading="lazy" tabindex="0" role="button" />
+          <div class="gallery-tag">{photo.title}</div>
+          <div class="gallery-overlay"><p class="gallery-description">{photo.caption}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="gallery-modal" id="galleryModal" role="dialog" aria-label="Photo viewer">
+    <div class="gallery-modal-content">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <img class="modal-image" id="modalImage" alt="" />
+      <div class="modal-info">
+        <h3 class="modal-tag" id="modalTag"></h3>
+        <p class="modal-desc" id="modalDesc"></p>
+      </div>
+      <div class="modal-nav">
+        <button class="nav-btn prev-btn" id="prevBtn">❮ Prev</button>
+        <button class="nav-btn next-btn" id="nextBtn">Next ❯</button>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+  </div>
+</main>
+<script src="../../assets/js/gallery.js"></script>

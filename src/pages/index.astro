@@ -1,0 +1,26 @@
+---
+import Site from '../layouts/Site.astro';
+import Hero from '../components/Hero.astro';
+import { posts, config } from '../lib/site.mjs';
+---
+<Site editable>
+  <main class="main">
+    {config.headline && <Hero />}
+    <div class="post-list" id="post-list">
+      {posts.length === 0 && <p>No posts yet.</p>}
+      {posts.map(post => (
+        <section class="post-item">
+          <a class="post-item-title" href={post.url}>{post.title}</a>
+          <div class="post-item-summary">
+            {post.summary}
+            <a class="read-more" href={post.url} aria-label={'Read ' + post.title}> ... </a>
+          </div>
+          <div class="post-item-extra">
+            <time class="date" datetime={post.date}>{post.date.replaceAll('-', '.')}</time>
+            <div class="tags"><div class="tag-item">{post.category}</div></div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+</Site>

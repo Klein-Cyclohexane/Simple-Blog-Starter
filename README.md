@@ -1,6 +1,6 @@
 # Simple Blog Starter
 
-Write Markdown in your browser, keep each post as a file, and publish a static site. The editor runs on your computer. Readers get full-text search, a monthly archive, light and dark themes, a photo gallery and an optional listening journal.
+Write Markdown in your browser and publish a static blog with [Astro](https://astro.build/). Each post is a file you can keep in Git. The editor runs on your computer. Readers get full-text search, a monthly archive, light and dark themes, a photo gallery and an optional listening journal.
 
 **[Use this template](https://github.com/Klein-Cyclohexane/Simple-Blog-Starter/generate)** · [Download ZIP](https://github.com/Klein-Cyclohexane/Simple-Blog-Starter/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [Deploy to GitHub Pages](docs/deployment.md)
 
@@ -8,29 +8,27 @@ Write Markdown in your browser, keep each post as a file, and publish a static s
 
 ## Quick start
 
-Install [Python 3.11 or newer](https://www.python.org/downloads/). The first setup needs internet access to install the Markdown parser. You can write locally without an account, database or image host.
+Install [Node.js 24 LTS](https://nodejs.org/en/download) with npm. The first setup downloads the locked dependencies. You can write locally without an account, database or image host.
 
-- **To try the sample**, download and extract the ZIP. Open the folder containing `blog.py`.
+- **To try the sample**, download and extract the ZIP. Open the folder containing `package.json`.
 - **To publish on GitHub**, create a repository from the template, then clone **your copy**. The [deployment guide](docs/deployment.md) walks through this from the beginning.
 
 ### Windows
 
-Double-click [`start.bat`](start.bat). It creates a virtual environment, installs the dependency and opens the local blog. Keep the terminal open while you write.
+Double-click [`start.bat`](start.bat). It installs dependencies on first use and opens the local blog. Keep the terminal open while you write.
 
-### macOS and Linux
+### Terminal on any platform
 
-In the project folder, run these commands once.
+In the project folder, run these commands.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-python blog.py serve --open
+npm ci
+npm run dev -- --open
 ```
 
-Next time, run `.venv/bin/python blog.py serve --open` from the same folder.
+Next time, run `npm run dev`. If another tool has claimed the default port, use `npm run dev -- --port 4322`.
 
-On any platform, look for **My Journal** and the **New post** button. If the browser stays closed, open the `http://127.0.0.1:…/` address printed in the terminal. Press **Ctrl+C** in the terminal to stop the server.
+On any platform, look for **My Journal** and the **New post** button. If the browser stays closed, open the address printed in the terminal, usually `http://127.0.0.1:4321/`. Press **Ctrl+C** in the terminal to stop the server.
 
 ## Write your first post
 
@@ -84,11 +82,11 @@ Start with [`site.toml`](site.toml). Replace `My Journal` and `Your Name`, chang
 | Site title, author, description, language and public URL | [`site.toml`](site.toml)                                                                                            |
 | Cover and snowfall                                       | Set `headline = ""` to hide the cover or `snow = false` to turn off snow.                                           |
 | Menu and categories                                      | Reorder `navigation` in `site.toml`. Add each new category to `categories` before using it in a post.               |
-| Colors, fonts and page width                             | [`assets/css/custom.css`](assets/css/custom.css) loads last. See [theme variables](assets/css/root.css).            |
+| Colors, fonts and page width                             | [`assets/css/custom.css`](assets/css/custom.css) contains theme overrides. See [theme variables](assets/css/root.css).            |
 | About page                                               | [`about.md`](about.md)                                                                                              |
 | Gallery                                                  | Put images in [`assets/media/`](assets/media/) and edit the `[[photos]]` entries in `site.toml`.                    |
 | Listening journal                                        | Edit [`tracks.js`](assets/tags/Lyrics/tracks.js). Remove `Lyrics` or `Gallery` from `navigation` to omit that page. |
-| Page layout                                              | [`sitegen.py`](sitegen.py), [`listing.py`](listing.py) and [`templates/`](templates/)                               |
+| Page layout                                              | [`src/layouts/Site.astro`](src/layouts/Site.astro), [`src/pages/`](src/pages/) and [`src/components/`](src/components/)                               |
 
 The theme uses Montserrat from Google Fonts and falls back to system fonts offline.
 
@@ -96,14 +94,23 @@ The theme uses Montserrat from Google Fonts and falls back to system fonts offli
 
 **GitHub Pages** — Select **GitHub Actions** in **Settings → Pages**. Push your changes, then choose **Actions → Publish static site → Run workflow**. Repeat the manual run after each update. The workflow detects your Pages URL and deploys only `dist/`.
 
-**Other static hosts** — Set `url` in `site.toml` to the complete public address, including any project path. Run `python blog.py build` in the activated environment or `.venv\Scripts\python.exe blog.py build` on Windows. Upload the **contents of `dist/`**.
+**Other static hosts** — Set `url` in `site.toml` to the complete public address, including any project path. Run `npm run build`, then `npm run preview` to check the static output locally. Upload the **contents of `dist/`**.
 
 > Every Markdown post directly under `posts/` goes into the build, including future-dated posts. Keep unfinished work in the ignored `.drafts/` folder. Files in a public repository are readable even when the site does not link to them.
 
 [Follow the deployment guide](docs/deployment.md) for first-time setup, updates, URL examples and troubleshooting.
 
+## How it works
+
+Astro renders the homepage, articles, section pages, table of contents and adjacent links as HTML at build time. Small browser scripts handle search, the photo viewer and reader settings. The search index loads when a reader opens search.
+
+- `npm run dev` starts a loopback-only development server with the [local editor](editor/).
+- `npm run build` generates HTML, assets, `feed.xml`, `sitemap.xml` and `js/catalog.json` in `dist/`.
+- `npm run preview` serves that export without editing controls. Keep private material out of `public/` as Astro copies it directly.
+- `npm test` checks Markdown rendering, edit conflicts, editor access and a production build under a project path.
+
+**Upgrading from the Python starter?** Keep your `posts/`, `about.md`, `site.toml`, media and CSS overrides. Reapply any custom listening notes to the new [tracks file](assets/tags/Lyrics/tracks.js) using paths like `/media/lake.svg`. Run `npm ci` once. The Astro build replaces the old generated `dist/` folder, so store your originals separately.
+
 ## Origins and dependencies
 
-The page structure and theme were adapted from a static blog originally generated with [Hexo 7.3.0](https://github.com/hexojs/hexo/releases/tag/v7.3.0) by Tommy Chen and the Hexo contributors ([upstream source](https://github.com/hexojs/hexo/tree/v7.3.0), [MIT license](https://github.com/hexojs/hexo/blob/v7.3.0/LICENSE)). This starter uses its own Python generator and local editor. It does not require or bundle the Hexo runtime. Markdown rendering uses [markdown-it-py](https://github.com/executablebooks/markdown-it-py).
-
-Run `python -m unittest -v` in the activated environment to test sample builds, static output and conflict protection for edits.
+The page structure and theme were adapted from a static blog originally generated with [Hexo 7.3.0](https://github.com/hexojs/hexo/releases/tag/v7.3.0) by Tommy Chen and the Hexo contributors ([upstream source](https://github.com/hexojs/hexo/tree/v7.3.0), [MIT license](https://github.com/hexojs/hexo/blob/v7.3.0/LICENSE)). The current generator is [Astro](https://docs.astro.build/en/basics/astro-pages/). The local editor and the Astro migration were developed with OpenAI Codex. Posts use [markdown-it](https://github.com/markdown-it/markdown-it) and [smol-toml](https://github.com/squirrelchat/smol-toml). Python and the Hexo runtime are no longer required.

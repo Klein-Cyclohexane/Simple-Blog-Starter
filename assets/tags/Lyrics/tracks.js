@@ -1,6 +1,6 @@
 // Replace the placeholders with your own listening notes and artwork.
 // Leave out "excerpt" for instrumental tracks.
-const media = document.documentElement.dataset.base + 'media/';
+const media = '/media/';
 export const genres = [{
   id: 'instrumental',
   title: 'Instrumental',

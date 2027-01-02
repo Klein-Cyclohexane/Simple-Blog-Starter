@@ -1,5 +1,17 @@
-(() => {
-  const {post, today, categories, token} = JSON.parse(document.querySelector('#local-data').textContent);
+(async () => {
+  const response = await fetch('/_local/session', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({path: location.pathname.replace(/index\.html$/, '')})
+  });
+  if (!response.ok) throw new Error('Could not load the local editor.');
+  const {post, today, categories, token, toolbar} = await response.json();
+  if (!post) {
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/assets/css/post.css';
+    document.head.append(style);
+  }
+  document.body.insertAdjacentHTML('beforeend', toolbar);
   const edit = document.querySelector('#write');
   const reader = document.querySelector('main.main');
   const compose = document.querySelector('#compose');

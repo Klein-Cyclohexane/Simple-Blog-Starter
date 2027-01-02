@@ -84,6 +84,11 @@
       }
     }
 
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = '';
+    } else {
+      index = HERO_TEXT.length;
+    }
     typeNext();
     if (el.dataset.snow === "true") addSnow(el.closest(".home-hero"));
 

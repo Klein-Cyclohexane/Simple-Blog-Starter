@@ -1,0 +1,45 @@
+---
+import '../../assets/css/lyrics.css';
+import { genres } from '../../assets/tags/Lyrics/tracks.js';
+import { base } from '../lib/site.mjs';
+const cover = image => image.startsWith('/') ? base + image.slice(1) : image;
+---
+<main class="main lyrics">
+  <nav class="lyrics-path" aria-label="Lyrics navigation" hidden><a href="./">← Lyrics</a></nav>
+  <header class="lyrics-intro">
+    <h1>Lyrics</h1>
+    <p class="lyrics-description">Lyric excerpts, photos, and listening notes</p>
+  </header>
+  <div class="lyrics-content">
+    {genres.map(genre => (
+      <section class="lyrics-genre" data-genre={genre.id} data-description={genre.description}>
+        <header class="lyrics-genre-header">
+          <h2>{genre.title}</h2>
+          <a class="lyrics-view-all" href={'?' + new URLSearchParams({genre: genre.id})}>View all <span aria-hidden="true">→</span></a>
+        </header>
+        <ul class="lyrics-grid">
+          {genre.tracks.map((track, i) => (
+            <li hidden={i >= 3} data-track={track.id}>
+              <a class="lyrics-card" href={'?' + new URLSearchParams({genre: genre.id, track: track.id})}>
+                <img src={cover(track.image)} alt={track.alt ?? ''} width="960" height="600" decoding="async" loading="lazy" />
+                <span class="lyrics-card-title">{track.title}</span>
+                {track.caption && <span class="lyrics-card-caption">{track.caption}</span>}
+              </a>
+              <template>
+                <article class="lyrics-entry">
+                  <img class="lyrics-entry-image" src={cover(track.image)} alt={track.alt ?? ''} width="960" height="600" />
+                  <div class="lyrics-entry-text">
+                    {track.excerpt && <section class="lyrics-excerpt"><h2>Lyric excerpt</h2><blockquote>{track.excerpt}</blockquote></section>}
+                    {track.note && <section class="lyrics-note"><p>{track.note}</p></section>}
+                  </div>
+                </article>
+              </template>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</main>
+<style is:global>.lyrics [hidden] { display: none; }</style>
+<script src="../../assets/tags/Lyrics/lyrics.js"></script>

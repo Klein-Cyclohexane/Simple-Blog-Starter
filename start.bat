@@ -1,12 +1,11 @@
 @echo off
 cd /d "%~dp0"
-if not exist .venv\Scripts\python.exe python -m venv .venv
+node --version
 if errorlevel 1 goto fail
-.venv\Scripts\python.exe -c "import markdown_it" 2>nul
-if errorlevel 1 .venv\Scripts\python.exe -m pip install -r requirements.txt
+if not exist node_modules\.bin\astro.cmd call npm.cmd ci
 if errorlevel 1 goto fail
-.venv\Scripts\python.exe blog.py serve --open
+call npm.cmd run dev -- --open
 if not errorlevel 1 exit /b
 :fail
-echo Check that Python 3.11 or newer is on PATH and dependencies installed.
+echo Install Node.js 24 LTS, then run npm ci in this folder.
 pause

@@ -17,7 +17,7 @@ git clone https://github.com/YOUR-USERNAME/journal.git
 cd journal
 ```
 
-**Already tried the ZIP?** Keep the extracted folder. Copy your changed posts, media and configuration into the new clone. Leave `.venv/`, `.local/`, `.drafts/` and `dist/` behind. A ZIP download has no Git history or connection to your new repository.
+**Already tried the ZIP?** Keep the extracted folder. Copy your changed posts, media and configuration into the new clone. Leave `.astro/`, `node_modules/`, `.local/`, `.drafts/` and `dist/` behind. A ZIP download has no Git history or connection to your new repository.
 
 ### 2. Test and commit your changes
 
@@ -35,7 +35,7 @@ git push
 
 If you edited the theme or listening journal, also stage the specific files you changed before committing. To deploy the unchanged sample, skip the commit and continue to step 3.
 
-> **Check what will be public.** The generator includes all posts in `posts/`, even those dated in the future. Supported images in `assets/media/` are copied even if no post references them. Keep private files and credentials outside the public repository.
+> **Check what will be public.** The generator includes all posts in `posts/`, even those dated in the future. Everything in `public/` is published. Supported images in `assets/media/` are copied even if no post references them. Keep private files and credentials outside the public repository.
 
 ### 3. Choose GitHub Actions as the source
 
@@ -45,7 +45,7 @@ In **your repository**, go to **Settings → Pages → Build and deployment**. U
 
 1. Open **Actions** and choose **Publish static site** in the left sidebar.
 2. Click **Run workflow**, select your default branch (usually `main`), then confirm **Run workflow**.
-3. Open the new run. The **build** job installs Python 3.12 and the Markdown parser, then builds the site using the Pages URL. The **deploy** job publishes the static files.
+3. Open the new run. The **build** job sets up Node.js 24, runs `npm ci` and `npm test`, then runs `npm run build` with the Pages URL in `SITE_URL`. The **deploy** job publishes the static files.
 4. When both jobs succeed, open the URL shown by **deploy**. Bookmark that address.
 
 The workflow uses GitHub's built-in permissions. You do not need to create a personal access token. GitHub supplies the public URL for this build, overriding the `url` value in `site.toml`.
@@ -67,7 +67,7 @@ The workflow uses GitHub's built-in permissions. You do not need to create a per
 
 To remove a post, delete its Markdown file, stage the deletion, commit and push, then run the workflow again. Changing the post date or slug also changes the article address. Update links to the old address when needed.
 
-See GitHub's guides to [creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template), [Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [manual workflow runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+See [Astro’s GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) and GitHub's guides to [creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template), [Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [manual workflow runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
 
 ## Other static hosts
 
@@ -77,26 +77,39 @@ After [local setup](../README.md#quick-start), set `url` in [`site.toml`](../sit
 url = "https://example.org/journal/"
 ```
 
-Build from the project folder using the command for your platform.
+Build from the project folder and check the exported site.
 
-| Platform | Build command |
-| --- | --- |
-| Windows after running `start.bat` | `.venv\Scripts\python.exe blog.py build` |
-| macOS or Linux | `.venv/bin/python blog.py build` |
-| Any activated virtual environment | `python blog.py build` |
+```sh
+npm run build
+npm run preview
+```
 
-For a one-time URL override in an activated environment, run `python blog.py build --url https://example.org/journal/`.
+Open the address printed by Astro. For the example above, include `/journal/` in the preview address. Press **Ctrl+C** when finished. To override the public address for a single build, use one of the following commands.
 
-Upload the **contents of `dist/`** so that `dist/index.html` becomes `https://example.org/journal/index.html`. On a host that builds from source, install `requirements.txt`, use `python blog.py build` as the build command and select `dist` as the publish directory.
+**macOS or Linux**
 
-Keep editing the source files. The next build regenerates the output. The exported site has no Python server, editor UI or write endpoints. People can still read the editor source if your source repository is public.
+```sh
+SITE_URL=https://example.org/journal/ npm run build
+```
+
+**Windows PowerShell**
+
+```powershell
+$env:SITE_URL = "https://example.org/journal/"
+npm.cmd run build
+Remove-Item Env:SITE_URL
+```
+
+Upload the **contents of `dist/`** so that `dist/index.html` becomes `https://example.org/journal/index.html`. On a host that builds from source, use Node.js 24 with `npm ci`, use `npm run build` as the build command and select `dist` as the publish directory.
+
+Keep editing the source files. The next build regenerates the output. The exported site has no editor UI or write endpoints. Avoid exposing the development server to the internet. People can still read the editor source if your source repository is public.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| Windows closes the launcher or cannot find Python | Run `python --version` in a new terminal. Install Python 3.11+ on PATH, then run `start.bat` again. |
-| No edit button | Start the local server and use the address printed in the terminal. **New post** is on the homepage and **Edit post** is on individual posts. |
+| The Windows launcher closes or fails | Run `node --version` and `npm.cmd --version` in a new terminal. Install Node.js 24 and run `npm.cmd ci` before reopening `start.bat`. |
+| No edit button | Run `npm run dev` and use the address printed in the terminal. **New post** is on the homepage and **Edit post** is on individual posts. `npm run preview` only displays the static site. |
 | A post changed in another tab | Copy your unsaved text before refreshing. Reopen the current file and reapply the changes, or choose a new slug if one is already taken. |
 | No **Run workflow** button | Check that Actions is enabled, you have write access and `.github/workflows/pages.yml` is on the default branch. Select **Publish static site** first. |
 | The build fails | Open the failing step in **Actions**. Check the TOML header, date, category and filenames. Run the local build to reproduce the error. |

@@ -1,0 +1,30 @@
+---
+import Site from '../layouts/Site.astro';
+import { posts, base } from '../lib/site.mjs';
+const years = Map.groupBy(posts, p => p.date.slice(0, 4));
+const format = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+---
+<Site title="Archives">
+  <main class="main">
+    <section class="timeline">
+      <header>
+        <h1>Archives</h1>
+        <span>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
+        <a class="feed-link" href={base + 'feed.xml'}>RSS ↗</a>
+      </header>
+      {Array.from(years, ([year, entries]) => (
+        <section class="year">
+          <h2>{year} <small>{entries.length}</small></h2>
+          {Array.from(Map.groupBy(entries, p => format.format(new Date(p.date))), ([month, rows]) => (
+            <section class="month">
+              <h3>{month} <small>{rows.length}</small></h3>
+              <ul>{rows.map(p => (
+                <li><time datetime={p.date}>{p.date.slice(-2)}</time><a class="title" href={p.url}>{p.title}</a><span>{p.category}</span></li>
+              ))}</ul>
+            </section>
+          ))}
+        </section>
+      ))}
+    </section>
+  </main>
+</Site>

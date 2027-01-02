@@ -1,111 +1,36 @@
-import { genres } from "./tracks.js";
+// The overview and track templates are rendered at build time.
+const params = new URLSearchParams(location.search);
+const genreId = params.get('genre');
+const trackId = params.get('track');
+const content = document.querySelector('.lyrics-content');
+const path = document.querySelector('.lyrics-path');
 
-const previewCount = 3;
-const params = new URLSearchParams(window.location.search);
-const genreId = params.get("genre");
-const trackId = params.get("track");
-const content = document.querySelector(".lyrics-content");
-const path = document.querySelector(".lyrics-path");
-const heading = document.querySelector(".lyrics-intro h1");
-const description = document.querySelector(".lyrics-description");
-
-function lyricsHref(genre, track) {
-  const query = new URLSearchParams({ genre: genre.id });
-  if (track) query.set("track", track.id);
-  return `?${query}`;
-}
-
-function appendPathLink(label, href) {
-  const link = document.createElement("a");
-  link.textContent = label;
-  link.href = href;
-  path.append(link);
+function title(name, description) {
+  document.querySelector('.lyrics-intro h1').textContent = name;
+  const subtitle = document.querySelector('.lyrics-description');
+  subtitle.textContent = description ?? '';
+  subtitle.hidden = !description;
+  document.title = name + ' · Lyrics · ' + document.querySelector('.logo').textContent;
   path.hidden = false;
 }
 
-function setPageTitle(title, subtitle) {
-  heading.textContent = title;
-  description.textContent = subtitle ?? "";
-  description.hidden = !subtitle;
-  document.title = `${title} · Lyrics · ${document.querySelector('.logo').textContent}`;
-  document.querySelector('.nav [aria-current="page"]')?.removeAttribute("aria-current");
-}
-
-function trackCount(genre) {
-  const count = genre.tracks.length;
-  return `${count} ${count === 1 ? "track" : "tracks"}`;
-}
-
-function buildTrackGrid(genre, tracks) {
-  const grid = document.createElement("ul");
-  grid.className = "lyrics-grid";
-  tracks.forEach((track) => {
-    const card = document.querySelector("#lyrics-card").content.cloneNode(true);
-    card.querySelector("a").href = lyricsHref(genre, track);
-    card.querySelector("img").src = track.image;
-    card.querySelector(".lyrics-card-title").textContent = track.title;
-    const caption = card.querySelector(".lyrics-card-caption");
-    if (track.caption) {
-      caption.textContent = track.caption;
-    } else {
-      caption.remove();
-    }
-    grid.append(card);
-  });
-  return grid;
-}
-
-function renderOverview() {
-  genres.forEach((genre) => {
-    const section = document.querySelector("#lyrics-genre").content.cloneNode(true);
-    section.querySelector("h2").textContent = genre.title;
-    const viewAll = section.querySelector("a");
-    viewAll.href = lyricsHref(genre);
-    viewAll.setAttribute("aria-label", `View all ${genre.title} tracks (${trackCount(genre)})`);
-    section.querySelector("section").append(buildTrackGrid(genre, genre.tracks.slice(0, previewCount)));
-    content.append(section);
-  });
-}
-
-function renderGenre(genre) {
-  appendPathLink("← Lyrics", "./");
-  setPageTitle(genre.title, `${genre.description} · ${trackCount(genre)}`);
-  content.append(buildTrackGrid(genre, genre.tracks));
-}
-
-function renderTrack(genre, track) {
-  appendPathLink("← Lyrics", "./");
-  appendPathLink(genre.title, lyricsHref(genre));
-  setPageTitle(track.title, track.caption);
-
-  const entry = document.querySelector("#lyrics-entry").content.cloneNode(true);
-  const image = entry.querySelector("img");
-  image.src = track.image;
-  image.alt = track.alt;
-  if (track.excerpt) {
-    entry.querySelector("blockquote").textContent = track.excerpt;
+if (genreId !== null || trackId !== null) {
+  const genre = [...content.querySelectorAll('[data-genre]')].find(el => el.dataset.genre === genreId);
+  const tracks = [...(genre?.querySelectorAll('[data-track]') ?? [])];
+  const track = tracks.find(row => row.dataset.track === trackId);
+  if (track) {
+    const back = genre.querySelector('.lyrics-view-all');
+    back.textContent = genre.querySelector('h2').textContent;
+    path.append(back);
+    title(track.querySelector('.lyrics-card-title').textContent, track.querySelector('.lyrics-card-caption')?.textContent);
+    content.replaceChildren(track.querySelector('template').content.cloneNode(true));
+  } else if (genre && trackId === null) {
+    title(genre.querySelector('h2').textContent, [genre.dataset.description,
+      tracks.length + (tracks.length === 1 ? ' track' : ' tracks')].filter(Boolean).join(' · '));
+    tracks.forEach(row => { row.hidden = false; });
+    content.replaceChildren(genre.querySelector('.lyrics-grid'));
   } else {
-    entry.querySelector(".lyrics-excerpt").remove();
+    title('Page unavailable', 'This genre or track could not be found.');
+    content.replaceChildren();
   }
-  const note = entry.querySelector(".lyrics-note");
-  if (track.note) {
-    note.querySelector("p").textContent = track.note;
-  } else {
-    note.remove();
-  }
-  content.append(entry);
-}
-
-const genre = genres.find((item) => item.id === genreId);
-const track = genre?.tracks.find((item) => item.id === trackId);
-
-if (genreId === null && trackId === null) {
-  renderOverview();
-} else if (track) {
-  renderTrack(genre, track);
-} else if (genre && trackId === null) {
-  renderGenre(genre);
-} else {
-  appendPathLink("← Lyrics", "./");
-  setPageTitle("Page unavailable", "This genre or track could not be found.");
 }

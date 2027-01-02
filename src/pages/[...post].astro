@@ -1,0 +1,48 @@
+---
+import '../../assets/css/post.css';
+import Site from '../layouts/Site.astro';
+import { posts, base } from '../lib/site.mjs';
+import { render, postPath, sectionPath } from '../lib/content.mjs';
+
+export function getStaticPaths() {
+  return posts.map((post, index) => ({
+    params: { post: postPath(post).slice(0, -1) }, props: { index }
+  }));
+}
+const { index } = Astro.props;
+const post = posts[index];
+const { html, toc, minutes } = render(post.body, base);
+const older = posts[index + 1];
+const newer = posts[index - 1];
+---
+<Site title={post.title} description={post.summary} editable article>
+  <main class="main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={base}>Home</a><span class="separator">›</span>
+      <a href={base + sectionPath(post.category)}>{post.category}</a><span class="separator">›</span>
+      <span class="current">{post.title}</span>
+    </nav>
+    <article class="post">
+      <h1 class="post-title">{post.title}</h1>
+      <div class="post-meta">
+        <time class="date" datetime={post.date}>{post.date}</time>
+        <div class="tags"><div class="tag-item">{post.category}</div></div>
+        <span class="read-time">{minutes} min read</span>
+      </div>
+      {toc.length > 0 && (
+        <nav class="post-toc" aria-label="Table of contents">
+          <div class="post-toc-title">TOC</div>
+          <ul class="post-toc-list">
+            {toc.map(h => <li class={'post-toc-item level-' + h.level}><a href={'#' + h.id}>{h.title}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      <div class="post-content" set:html={html} />
+    </article>
+    <nav class="neighbors" aria-label="Adjacent posts">
+      {older && <a rel="prev" href={older.url}><small>← Older</small><span>{older.title}</span></a>}
+      {newer && <a rel="next" href={newer.url}><small>Newer →</small><span>{newer.title}</span></a>}
+    </nav>
+  </main>
+</Site>
+<script src="../../assets/js/article.js"></script>

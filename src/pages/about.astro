@@ -1,0 +1,9 @@
+---
+import '../../assets/css/post.css';
+import Site from '../layouts/Site.astro';
+import { read, render } from '../lib/content.mjs';
+import { base } from '../lib/site.mjs';
+---
+<Site title="About">
+  <main class="main"><div class="post-content" set:html={render(read('about.md'), base).html} /></main>
+</Site>

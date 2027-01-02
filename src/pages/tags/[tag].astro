@@ -1,0 +1,26 @@
+---
+import Site from '../../layouts/Site.astro';
+import Gallery from '../../components/Gallery.astro';
+import Lyrics from '../../components/Lyrics.astro';
+import { config, posts, gallery, lyrics } from '../../lib/site.mjs';
+
+export function getStaticPaths() {
+  const names = [...config.categories];
+  if (gallery) names.push('Gallery');
+  if (lyrics) names.push('Lyrics');
+  return names.map(tag => ({ params: { tag } }));
+}
+const { tag } = Astro.params;
+---
+<Site title={tag}>
+  {tag === 'Gallery' ? <Gallery /> : tag === 'Lyrics' ? <Lyrics /> : (
+    <main class="main">
+      <h1>{tag}</h1>
+      <ul class="archives">
+        {posts.filter(p => p.category === tag).map(p => (
+          <li class="archive-item"><span class="date">{p.date}</span><a class="title" href={p.url}>{p.title}</a></li>
+        ))}
+      </ul>
+    </main>
+  )}
+</Site>
