@@ -1,16 +1,25 @@
 # Simple Blog Starter
 
-A personal blog you can edit on your computer and publish as static files. Write Markdown in the browser or in your favorite text editor. The sample includes two posts, an About page, original SVG illustrations, a gallery and a listening journal.
+Write Markdown in your browser, keep each post as a file, and publish a static site. The editor runs on your computer. Readers get full-text search, a monthly archive, light and dark themes, a photo gallery and an optional listening journal.
 
-Use **Use this template → Create a new repository** on GitHub, or **Code → Download ZIP** and extract the folder. You can customize the layout, code and sample content for your own site. No account, database or image hosting service is needed to write locally.
+**[Use this template](https://github.com/Klein-Cyclohexane/Simple-Blog-Starter/generate)** · [Download ZIP](https://github.com/Klein-Cyclohexane/Simple-Blog-Starter/archive/refs/heads/main.zip) · [Quick start](#quick-start) · [Deploy to GitHub Pages](docs/deployment.md)
 
-## Open the editor
+![The published sample post in dark mode, with reading time, a table of contents and a sunset illustration](docs/screenshots/article.png)
 
-Install [Python 3.11 or newer](https://www.python.org/downloads/). The first setup downloads the Markdown parser.
+## Quick start
 
-**Windows** — Double-click `start.bat`. It creates a virtual environment, installs the dependency and opens the blog in your browser. Keep the terminal open while editing.
+Install [Python 3.11 or newer](https://www.python.org/downloads/). The first setup needs internet access to install the Markdown parser. You can write locally without an account, database or image host.
 
-**macOS or Linux** — In the extracted folder, run
+- **To try the sample**, download and extract the ZIP. Open the folder containing `blog.py`.
+- **To publish on GitHub**, create a repository from the template, then clone **your copy**. The [deployment guide](docs/deployment.md) walks through this from the beginning.
+
+### Windows
+
+Double-click [`start.bat`](start.bat). It creates a virtual environment, installs the dependency and opens the local blog. Keep the terminal open while you write.
+
+### macOS and Linux
+
+In the project folder, run these commands once.
 
 ```sh
 python3 -m venv .venv
@@ -19,21 +28,27 @@ python -m pip install -r requirements.txt
 python blog.py serve --open
 ```
 
-If the browser stays closed, open the local address printed in the terminal. Stop the preview with Ctrl+C. For a predictable address, use `python blog.py serve --port 8080` and open [the local blog](http://127.0.0.1:8080/).
+Next time, run `.venv/bin/python blog.py serve --open` from the same folder.
+
+On any platform, look for **My Journal** and the **New post** button. If the browser stays closed, open the `http://127.0.0.1:…/` address printed in the terminal. Press **Ctrl+C** in the terminal to stop the server.
 
 ## Write your first post
 
-1. Click **New post** on the homepage. To change a sample, open its article page and click **Edit post**.
-2. Enter the title, date, category, URL slug and summary. A slug such as `morning-walk` creates `posts/morning-walk.md`. The date and slug determine the public URL.
-3. Write in Markdown. Select text to apply bold, italic or strikethrough. Put pictures in `assets/media/` and use **Image**, or type `![A lake](/media/lake.svg)`.
-4. Select **Preview** to check the body. Click **Save locally** or press Ctrl/Cmd + S. Refresh other tabs to see changes.
-5. Remove the sample Markdown files once you have written your own posts. To delete a post, remove its Markdown file and rebuild.
+To try the editor with a finished example, open **Your first post** and click **Edit post**. The screenshot below shows the Markdown behind the article above.
 
-Every Markdown file directly under `posts/` is published, including future dates. Keep unfinished work in the ignored `.drafts/` directory. Files in a public repository can be read even if the site does not link to them. Keep secrets and private material out of Git.
+![Local editor for Your first post with date, category, URL slug, summary, Markdown, Preview and Save locally](docs/screenshots/editor.png)
 
-### Write in a text editor
+1. From the homepage, click **New post**. Fill in the title, date, category, URL slug and summary. For example, `morning-walk` with the date `2026-04-18` creates `posts/morning-walk.md` at `/2026/04/18/morning-walk/`.
+2. Write in Markdown. Select text to apply **bold**, *italic* or ~~strikethrough~~. To add a photo, copy it to `assets/media/`, click **Image** and enter a path such as `/media/lake.svg`. Add a description between the square brackets.
+3. Click **Preview** to check the body, then **Edit** to return to the source. Choose **Save locally** or press **Ctrl/Cmd + S**. The saved article opens in your browser.
+4. Try **Ctrl/Cmd + K** to find your new post. Refresh any other tabs you have open.
 
-Use UTF-8 with a TOML header. Use lowercase letters, numbers and hyphens for the filename. The post body supports headings, lists, links, images, fenced code, tables and strikethrough. Raw HTML is escaped.
+**Save locally** writes a Markdown file. Publishing is a [separate step](#publish). To remove a sample post, delete its file from [`posts/`](posts/) and rebuild.
+
+<details>
+<summary>Prefer a text editor? Copy this complete Markdown example.</summary>
+
+Save this as `posts/morning-walk.md` in UTF-8. Pick an unused filename with lowercase letters, digits and hyphens. Keep the four fields between the `+++` lines and choose a category listed in [`site.toml`](site.toml).
 
 ```markdown
 +++
@@ -46,44 +61,49 @@ summary = "The first clear morning after a week of rain."
 ## At the lake
 
 The path was still wet.
+
+![A lake and a pale moon](/media/lake.svg)
 ```
+
+Headings, lists, links, tables, fenced code and strikethrough are supported. Raw HTML is escaped. Changing the date or filename changes the public URL.
+
+</details>
 
 ## Make it yours
 
-| Change | Where |
-| --- | --- |
-| Name, author, language, headline, snow and public URL | `site.toml` |
-| Navigation order and categories | `navigation` and `categories` in `site.toml` |
-| Colors, fonts and page width | `assets/css/custom.css`, loaded after the theme |
-| About page | `about.md` |
-| Gallery photos and captions | `assets/media/` and the `[[photos]]` entries in `site.toml` |
-| Optional listening journal | `assets/tags/Lyrics/tracks.js` |
-| Header, footer and page layout | `sitegen.py`, `listing.py` and `templates/` |
+<p align="center">
+  <img src="docs/screenshots/home-mobile.png" width="32%" alt="Mobile homepage with a snowy cover and two recent posts">
+  <img src="docs/screenshots/gallery-mobile.png" width="32%" alt="Mobile gallery in light mode with two landscape illustrations">
+  <img src="docs/screenshots/notes-mobile.png" width="32%" alt="Mobile field notes with a table of contents, lake illustration and observation table">
+</p>
 
-Remove **Gallery** or **Lyrics** from the navigation to omit that page. A blank headline hides the cover. Set `snow = false` to keep the cover without snow. Refresh after changing files. The theme requests Montserrat from Google Fonts and uses system fonts when offline.
+Start with [`site.toml`](site.toml). Replace `My Journal` and `Your Name`, change the cover sentence, then refresh the local preview.
 
-## Build and publish
+| What to change                                           | Where to edit                                                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Site title, author, description, language and public URL | [`site.toml`](site.toml)                                                                                            |
+| Cover and snowfall                                       | Set `headline = ""` to hide the cover or `snow = false` to turn off snow.                                           |
+| Menu and categories                                      | Reorder `navigation` in `site.toml`. Add each new category to `categories` before using it in a post.               |
+| Colors, fonts and page width                             | [`assets/css/custom.css`](assets/css/custom.css) loads last. See [theme variables](assets/css/root.css).            |
+| About page                                               | [`about.md`](about.md)                                                                                              |
+| Gallery                                                  | Put images in [`assets/media/`](assets/media/) and edit the `[[photos]]` entries in `site.toml`.                    |
+| Listening journal                                        | Edit [`tracks.js`](assets/tags/Lyrics/tracks.js). Remove `Lyrics` or `Gallery` from `navigation` to omit that page. |
+| Page layout                                              | [`sitegen.py`](sitegen.py), [`listing.py`](listing.py) and [`templates/`](templates/)                               |
 
-Set `url` in `site.toml` to your full public URL, including any subdirectory. Activate your environment and run
+The theme uses Montserrat from Google Fonts and falls back to system fonts offline.
 
-```sh
-python blog.py build
-```
+## Publish
 
-On Windows after using `start.bat`, run `.venv\Scripts\python.exe blog.py build`. To override the configuration for one build, run `python blog.py build --url https://example.org/journal/`.
+**GitHub Pages** — Select **GitHub Actions** in **Settings → Pages**. Push your changes, then choose **Actions → Publish static site → Run workflow**. Repeat the manual run after each update. The workflow detects your Pages URL and deploys only `dist/`.
 
-Upload **only the contents of `dist/`** to a static host. This folder is regenerated, so edit source files instead. The browser editor and write endpoints only run on the local preview server. The export includes search (Ctrl/Cmd + K), a monthly timeline, reading estimates, image zoom, dark mode, RSS at `feed.xml` and a sitemap at `sitemap.xml`.
+**Other static hosts** — Set `url` in `site.toml` to the complete public address, including any project path. Run `python blog.py build` in the activated environment or `.venv\Scripts\python.exe blog.py build` on Windows. Upload the **contents of `dist/`**.
 
-### GitHub Pages
+> Every Markdown post directly under `posts/` goes into the build, including future-dated posts. Keep unfinished work in the ignored `.drafts/` folder. Files in a public repository are readable even when the site does not link to them.
 
-1. In your own repository, open **Settings → Pages** and select **GitHub Actions** as the source.
-2. Commit and push your posts and configuration. In **Actions → Publish static site**, choose **Run workflow** on the branch you want to publish.
-3. Open the deployment URL after the job completes. Run the workflow again for later updates. It uses the GitHub Pages URL and publishes only the static output.
-
-The workflow requires no personal access token. See [GitHub's Pages workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+[Follow the deployment guide](docs/deployment.md) for first-time setup, updates, URL examples and troubleshooting.
 
 ## Origins and dependencies
 
-The page structure and theme were adapted from a static blog originally generated with [Hexo 7.3.0](https://github.com/hexojs/hexo/releases/tag/v7.3.0) by Tommy Chen and the Hexo contributors ([upstream source](https://github.com/hexojs/hexo/tree/v7.3.0), [MIT license](https://github.com/hexojs/hexo/blob/v7.3.0/LICENSE)). This starter uses its own Python generator and local editor, developed with OpenAI Codex. It does not require or bundle the Hexo runtime. Markdown rendering uses [markdown-it-py](https://github.com/executablebooks/markdown-it-py).
+The page structure and theme were adapted from a static blog originally generated with [Hexo 7.3.0](https://github.com/hexojs/hexo/releases/tag/v7.3.0) by Tommy Chen and the Hexo contributors ([upstream source](https://github.com/hexojs/hexo/tree/v7.3.0), [MIT license](https://github.com/hexojs/hexo/blob/v7.3.0/LICENSE)). This starter uses its own Python generator and local editor. It does not require or bundle the Hexo runtime. Markdown rendering uses [markdown-it-py](https://github.com/executablebooks/markdown-it-py).
 
-Run `python -m unittest -v` to test the sample build, static output and conflict protection for edits.
+Run `python -m unittest -v` in the activated environment to test sample builds, static output and conflict protection for edits.
