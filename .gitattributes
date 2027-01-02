@@ -1,0 +1,5 @@
+# Scope the GitHub language bar to the site generator and its entry points.
+# Theme assets, the local writing tool and tests keep their native highlighting.
+assets/** -linguist-detectable
+editor/** -linguist-detectable
+tests/** -linguist-detectable
